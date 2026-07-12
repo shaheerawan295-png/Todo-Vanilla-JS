@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo via Javascript</title>
+    <style>
+      body {
+        font-family: Arial;
+        text-align: center;
+        padding: 20px;
+      }
+
+      input,
+      button {
+        padding: 10px;
+        font-size: 16px;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      li {
+        padding: 8px;
+        border-bottom: 1px solid #ccc;
+        display: flex;
+        justify-content: space-between;
+        width: 300px;
+        margin: auto;
+      }
+
+      button.delete {
+        background: red;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      .completed {
+        text-decoration: line-through;
+        color: gray;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Todo App</h1>
+    <input type="text" placeholder="Enter Todo" id="todoInput" />
+    <button id="addBtn">Add Todo</button>
+    <ul id="todoList"></ul>
+
+    <script>
+      let todoInput = document.getElementById("todoInput");
+      let addBtn = document.getElementById("addBtn");
+      let todoList = document.getElementById("todoList");
+
+      let todos = [];
+      function renderTodos() {
+        todoList.innerHTML = "";
+        todos.forEach((todo, index) => {
+          let li = document.createElement("li");
+          li.innerText = todo;
+          li.addEventListener("click", function () {
+            li.classList.toggle("completed");
+          });
+
+          let delBtn = document.createElement("button");
+          delBtn.innerText = "Delete";
+          delBtn.classList.add("delete");
+
+          delBtn.addEventListener("click", () => {
+            deleteTodo(index);
+          });
+          li.appendChild(delBtn);
+          todoList.appendChild(li);
+        });
+      }
+      todoInput.addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          addTodo();
+        }
+      });
+      function addTodo() {
+        let todo = todoInput.value.trim();
+        if (todo === "") {
+          alert("Enter a Todo");
+          return;
+        }
+        todos.push(todo);
+        todoInput.value = "";
+        localStorage.setItem("todos", JSON.stringify(todos));
+        renderTodos();
+      }
+      function deleteTodo(index) {
+        todos.splice(index, 1);
+        localStorage.setItem("todos", JSON.stringify(todos));
+        renderTodos();
+      }
+      addBtn.addEventListener("click", addTodo);
+      window.addEventListener("load",function(){
+        let savedTodos = JSON.parse(localStorage.getItem("todos"));
+        if(savedTodos){
+            todos=savedTodos;
+            renderTodos();
+        }
+      })
+    </script>
+  </body>
+</html>
